@@ -144,6 +144,108 @@ Al iniciar, `UsersService` siembra 3 usuarios de referencia de ejemplo
 - `POST /api/workitems/{id}/complete` — marca el ítem como completado y
   notifica a `UsersService`.
 
+## Probar las rutas con Postman
+
+No hay una colección exportada; los ejemplos abajo alcanzan para armar las
+requests a mano en Postman (`New` → `HTTP Request`) o importarlas como `curl`
+con *Import → Raw text*. Con ambos servicios corriendo (ver arriba), estos son
+todos los endpoints disponibles:
+
+### UsersService (`http://localhost:5101`)
+
+**1. Listar usuarios**
+```
+GET http://localhost:5101/api/users
+```
+
+**2. Obtener un usuario por username**
+```
+GET http://localhost:5101/api/users/user.a
+```
+
+**3. Registrar un usuario**
+```
+POST http://localhost:5101/api/users
+Content-Type: application/json
+
+{ "username": "user.d" }
+```
+
+**4. Asignar un ítem pendiente a un usuario** (uso interno de `WorkItemsService`;
+se puede probar suelto para inspeccionar el efecto sobre `PendingItems`)
+```
+POST http://localhost:5101/api/users/user.a/assign
+Content-Type: application/json
+
+{
+  "workItemId": 999,
+  "title": "Ítem de prueba",
+  "dueDate": "2026-08-01",
+  "relevance": "Alta",
+  "sortOrder": 0
+}
+```
+
+**5. Completar un ítem de un usuario** (también de uso interno)
+```
+POST http://localhost:5101/api/users/user.a/complete/999
+```
+
+### WorkItemsService (`http://localhost:5102`)
+
+**6. Listar ítems de trabajo**
+```
+GET http://localhost:5102/api/workitems
+```
+
+**7. Obtener un ítem por id**
+```
+GET http://localhost:5102/api/workitems/1
+```
+
+**8. Listar ítems por usuario asignado**
+```
+GET http://localhost:5102/api/workitems/by-user/user.a
+```
+
+**9. Crear un ítem de trabajo** (dispara la distribución automática; requiere
+que `UsersService` esté corriendo, porque `WorkItemsService` lo llama vía HTTP)
+```
+POST http://localhost:5102/api/workitems
+Content-Type: application/json
+
+{
+  "title": "Revisión de contrato",
+  "description": "opcional",
+  "dueDate": "2026-07-28",
+  "relevance": "Alta"
+}
+```
+
+**10. Completar un ítem de trabajo**
+```
+POST http://localhost:5102/api/workitems/1/complete
+```
+
+### Flujo sugerido para probar la distribución de punta a punta
+
+1. `GET /api/users` en `5101` para ver los 3 usuarios sembrados (`user.a`,
+   `user.b`, `user.c`), todos sin ítems pendientes.
+2. `POST /api/workitems` en `5102` un par de veces con distinta `relevance` y
+   `dueDate` para ver cómo cambia la asignación (revisar el campo
+   `assignedUsername` y `assignmentReason` de la respuesta).
+3. `GET /api/users` de nuevo en `5101` para confirmar que `pendingItems`,
+   `pendingCount` e `isSaturated` del usuario asignado se actualizaron.
+4. `POST /api/workitems/{id}/complete` en `5102` con el id devuelto en el
+   paso 2, y repetir el `GET /api/users` para ver el `completedCount`
+   incrementado y el ítem removido de `pendingItems`.
+
+Alternativa sin armar las requests a mano: importar en Postman la spec
+OpenAPI de cada servicio (`Import → Link`) apuntando a
+`http://localhost:5101/swagger/v1/swagger.json` y
+`http://localhost:5102/swagger/v1/swagger.json` — Postman genera la colección
+completa automáticamente.
+
 ## Ejemplo verificado (recomendaciones del enunciado)
 
 Usuario A con 3 ítems (2 alta relevancia, 1 no relevante) y usuario B con 1
