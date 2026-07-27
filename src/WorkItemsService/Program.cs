@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using Microsoft.EntityFrameworkCore;
 using WorkItemsService.Data;
 using WorkItemsService.Services;
 
@@ -14,8 +13,9 @@ builder.Services.AddControllers()
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddDbContext<WorkItemsDbContext>(options =>
-    options.UseInMemoryDatabase("WorkItemsServiceDb"));
+// Almacén en memoria (no hay base de datos real). Debe ser singleton para
+// que los datos persistan entre requests mientras el proceso está corriendo.
+builder.Services.AddSingleton<WorkItemsDataStore>();
 
 var usersServiceBaseUrl = builder.Configuration["UsersService:BaseUrl"]
     ?? throw new InvalidOperationException("Falta configurar 'UsersService:BaseUrl'.");

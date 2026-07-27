@@ -8,9 +8,8 @@ Studio 2022), compuesto por **dos microservicios independientes**:
 | `UsersService`      | `http://localhost:5101`| Gestión de usuarios: registro de referencia y seguimiento de su carga (ítems pendientes / completados). |
 | `WorkItemsService`  | `http://localhost:5102`| Gestión de ítems de trabajo: alta, finalización y **algoritmo de distribución**. |
 
-Cada microservicio es un proyecto ASP.NET Core Web API independiente, con su
-propia base de datos (EF Core InMemory) y arquitectura simple de **3 capas**,
-una carpeta por capa:
+Cada microservicio es un proyecto ASP.NET Core Web API independiente, con
+arquitectura simple de **3 capas**, una carpeta por capa:
 
 ```
 Controllers/  -> capa de presentación: endpoints HTTP + los DTOs que definen
@@ -19,9 +18,19 @@ Controllers/  -> capa de presentación: endpoints HTTP + los DTOs que definen
 Services/     -> capa de negocio: la lógica de la aplicación (incluye el
                  algoritmo de distribución) y las entidades de dominio
                  (User, WorkItem, etc.) sobre las que opera esa lógica.
-Data/         -> capa de datos: el DbContext de EF Core, único responsable
-                 de leer/escribir en la base de datos.
+Data/         -> capa de datos: un almacén en memoria (`UsersDataStore` /
+                 `WorkItemsDataStore`), único responsable de guardar y
+                 consultar el estado mientras el proceso está corriendo.
 ```
+
+No hay base de datos real ni se persiste nada a disco: el enunciado no la
+exige ("el modelo de datos según su criterio") y, además, los usuarios "ya
+existen en otra parte del sistema" — aquí solo necesitamos la referencia de
+su `username` para controlar su carga mientras la aplicación está corriendo.
+Por eso la capa de datos es simplemente una lista en memoria protegida con un
+`lock`, registrada como *singleton* para que los datos no se pierdan entre
+requests (si se reinicia el proceso, sí se reinicia el estado — es una
+limitación aceptada, no un descuido).
 
 Los DTOs y las entidades de dominio no son capas aparte: son "datos" que
 pertenecen a la capa donde se usan (el contrato de la API vive con los

@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using UsersService.Controllers;
 using UsersService.Data;
 
@@ -13,69 +12,40 @@ namespace UsersService.Services;
 /// </summary>
 public class UserService : IUserService
 {
-    private readonly UsersDbContext _db;
+    private readonly UsersDataStore _store;
 
-    public UserService(UsersDbContext db)
+    public UserService(UsersDataStore store)
     {
-        _db = db;
+        _store = store;
     }
 
-    public async Task<UserDetailDto> RegisterAsync(string username)
+    public Task<UserDetailDto> RegisterAsync(string username)
+        => Task.FromResult(ToDetailDto(_store.GetOrAdd(username)));
+
+    public Task<List<UserDetailDto>> GetAllAsync()
+        => Task.FromResult(_store.GetAll().OrderBy(u => u.Username).Select(ToDetailDto).ToList());
+
+    public Task<UserDetailDto?> GetByUsernameAsync(string username)
     {
-        var existing = await _db.Users
-            .Include(u => u.PendingItems)
-            .FirstOrDefaultAsync(u => u.Username == username);
-
-        if (existing is not null)
-        {
-            return ToDetailDto(existing);
-        }
-
-        var user = new User { Username = username };
-        _db.Users.Add(user);
-        await _db.SaveChangesAsync();
-
-        return ToDetailDto(user);
+        var user = _store.FindByUsername(username);
+        return Task.FromResult(user is null ? null : ToDetailDto(user));
     }
 
-    public async Task<List<UserDetailDto>> GetAllAsync()
+    public Task<List<UserStatsDto>> GetStatsAsync()
     {
-        var users = await _db.Users
-            .Include(u => u.PendingItems)
-            .OrderBy(u => u.Username)
-            .ToListAsync();
-
-        return users.Select(ToDetailDto).ToList();
-    }
-
-    public async Task<UserDetailDto?> GetByUsernameAsync(string username)
-    {
-        var user = await _db.Users
-            .Include(u => u.PendingItems)
-            .FirstOrDefaultAsync(u => u.Username == username);
-
-        return user is null ? null : ToDetailDto(user);
-    }
-
-    public async Task<List<UserStatsDto>> GetStatsAsync()
-    {
-        var users = await _db.Users
-            .Include(u => u.PendingItems)
-            .ToListAsync();
-
-        return users.Select(u => new UserStatsDto(
+        var stats = _store.GetAll().Select(u => new UserStatsDto(
             u.Username,
             PendingCount: u.PendingItems.Count,
             HighRelevancePendingCount: u.PendingItems.Count(p => p.Relevance == RelevanceLevel.Alta),
             CompletedCount: u.CompletedCount)
         ).ToList();
+
+        return Task.FromResult(stats);
     }
 
-    public async Task<UserDetailDto> AssignItemAsync(string username, AssignItemRequest request)
+    public Task<UserDetailDto> AssignItemAsync(string username, AssignItemRequest request)
     {
-        var user = await _db.Users
-            .Include(u => u.PendingItems)
-            .FirstOrDefaultAsync(u => u.Username == username)
+        var user = _store.FindByUsername(username)
             ?? throw new KeyNotFoundException($"El usuario '{username}' no existe.");
 
         user.PendingItems.Add(new PendingWorkItem
@@ -87,29 +57,22 @@ public class UserService : IUserService
         });
 
         ResortPendingItems(user);
-
-        await _db.SaveChangesAsync();
-        return ToDetailDto(user);
+        return Task.FromResult(ToDetailDto(user));
     }
 
-    public async Task<UserDetailDto> CompleteItemAsync(string username, int workItemId)
+    public Task<UserDetailDto> CompleteItemAsync(string username, int workItemId)
     {
-        var user = await _db.Users
-            .Include(u => u.PendingItems)
-            .FirstOrDefaultAsync(u => u.Username == username)
+        var user = _store.FindByUsername(username)
             ?? throw new KeyNotFoundException($"El usuario '{username}' no existe.");
 
         var item = user.PendingItems.FirstOrDefault(p => p.WorkItemId == workItemId)
             ?? throw new KeyNotFoundException($"El usuario '{username}' no tiene pendiente el ítem {workItemId}.");
 
         user.PendingItems.Remove(item);
-        _db.PendingWorkItems.Remove(item);
         user.CompletedCount++;
 
         ResortPendingItems(user);
-
-        await _db.SaveChangesAsync();
-        return ToDetailDto(user);
+        return Task.FromResult(ToDetailDto(user));
     }
 
     /// <summary>

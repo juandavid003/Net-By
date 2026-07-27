@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using WorkItemsService.Controllers;
 using WorkItemsService.Data;
 
@@ -11,18 +10,18 @@ namespace WorkItemsService.Services;
 /// </summary>
 public class WorkItemService : IWorkItemService
 {
-    private readonly WorkItemsDbContext _db;
+    private readonly WorkItemsDataStore _store;
     private readonly IDistributionService _distributionService;
     private readonly IUsersApiClient _usersApiClient;
     private readonly ILogger<WorkItemService> _logger;
 
     public WorkItemService(
-        WorkItemsDbContext db,
+        WorkItemsDataStore store,
         IDistributionService distributionService,
         IUsersApiClient usersApiClient,
         ILogger<WorkItemService> logger)
     {
-        _db = db;
+        _store = store;
         _distributionService = distributionService;
         _usersApiClient = usersApiClient;
         _logger = logger;
@@ -39,15 +38,13 @@ public class WorkItemService : IWorkItemService
             Status = WorkItemStatus.Pendiente
         };
 
-        _db.WorkItems.Add(item);
-        await _db.SaveChangesAsync(ct);
+        _store.Add(item);
 
         try
         {
             var decision = await _distributionService.DetermineAssigneeAsync(item.DueDate, item.Relevance, ct);
             item.AssignedUsername = decision.Username;
             item.AssignmentReason = decision.Reason;
-            await _db.SaveChangesAsync(ct);
 
             await _usersApiClient.NotifyAssignmentAsync(decision.Username, item, ct);
         }
@@ -56,32 +53,27 @@ public class WorkItemService : IWorkItemService
             // No hay usuarios elegibles todavía: el ítem queda pendiente sin
             // asignar en lugar de fallar la creación completa.
             item.AssignmentReason = $"Sin asignar: {ex.Message}";
-            await _db.SaveChangesAsync(ct);
             _logger.LogWarning(ex, "No se pudo asignar el ítem {ItemId} al crearlo", item.Id);
         }
 
         return ToResponse(item);
     }
 
-    public async Task<List<WorkItemResponse>> GetAllAsync()
-        => await _db.WorkItems.OrderByDescending(w => w.CreatedAt).Select(w => ToResponse(w)).ToListAsync();
+    public Task<List<WorkItemResponse>> GetAllAsync()
+        => Task.FromResult(_store.GetAll().OrderByDescending(w => w.CreatedAt).Select(ToResponse).ToList());
 
-    public async Task<WorkItemResponse?> GetByIdAsync(int id)
+    public Task<WorkItemResponse?> GetByIdAsync(int id)
     {
-        var item = await _db.WorkItems.FindAsync(id);
-        return item is null ? null : ToResponse(item);
+        var item = _store.FindById(id);
+        return Task.FromResult(item is null ? null : ToResponse(item));
     }
 
-    public async Task<List<WorkItemResponse>> GetByUsernameAsync(string username)
-        => await _db.WorkItems
-            .Where(w => w.AssignedUsername == username)
-            .OrderByDescending(w => w.CreatedAt)
-            .Select(w => ToResponse(w))
-            .ToListAsync();
+    public Task<List<WorkItemResponse>> GetByUsernameAsync(string username)
+        => Task.FromResult(_store.GetByUsername(username).OrderByDescending(w => w.CreatedAt).Select(ToResponse).ToList());
 
     public async Task<WorkItemResponse> CompleteAsync(int id, CancellationToken ct = default)
     {
-        var item = await _db.WorkItems.FindAsync(new object?[] { id }, ct)
+        var item = _store.FindById(id)
             ?? throw new KeyNotFoundException($"El ítem {id} no existe.");
 
         if (item.Status == WorkItemStatus.Completado)
@@ -90,7 +82,6 @@ public class WorkItemService : IWorkItemService
         }
 
         item.Status = WorkItemStatus.Completado;
-        await _db.SaveChangesAsync(ct);
 
         if (!string.IsNullOrEmpty(item.AssignedUsername))
         {

@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using Microsoft.EntityFrameworkCore;
 using UsersService.Data;
 using UsersService.Services;
 
@@ -14,8 +13,9 @@ builder.Services.AddControllers()
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddDbContext<UsersDbContext>(options =>
-    options.UseInMemoryDatabase("UsersServiceDb"));
+// Almacén en memoria (no hay base de datos real). Debe ser singleton para
+// que los datos persistan entre requests mientras el proceso está corriendo.
+builder.Services.AddSingleton<UsersDataStore>();
 
 builder.Services.AddScoped<IUserService, UsersService.Services.UserService>();
 
@@ -29,20 +29,5 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthorization();
 app.MapControllers();
-
-// Seed de usuarios de referencia para poder probar la distribución sin
-// depender del sistema externo que realmente los administra.
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
-    if (!db.Users.Any())
-    {
-        db.Users.AddRange(
-            new User { Username = "user.a" },
-            new User { Username = "user.b" },
-            new User { Username = "user.c" });
-        db.SaveChanges();
-    }
-}
 
 app.Run();
