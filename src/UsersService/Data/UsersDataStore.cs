@@ -19,7 +19,6 @@ public class UsersDataStore
             return _users.ToList();
         }
     }
-
     public User? FindByUsername(string username)
     {
         lock (_lock)
