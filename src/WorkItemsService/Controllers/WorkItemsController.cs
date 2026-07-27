@@ -29,7 +29,6 @@ public class WorkItemsController : ControllerBase
     public async Task<ActionResult<List<WorkItemResponse>>> GetByUsername(string username)
         => Ok(await _workItemService.GetByUsernameAsync(username));
 
-    /// <summary>Crea un ítem de trabajo y dispara el algoritmo de distribución para asignarlo.</summary>
     [HttpPost]
     public async Task<ActionResult<WorkItemResponse>> Create([FromBody] CreateWorkItemRequest request, CancellationToken ct)
     {

@@ -1,12 +1,7 @@
-using WorkItemsService.Services;
+using WorkItemsService.Models;
 
 namespace WorkItemsService.Data;
 
-/// <summary>
-/// Almacén en memoria de los ítems de trabajo. No hay base de datos real:
-/// basta con conservar el estado mientras el proceso está corriendo. Vive
-/// como singleton para que los datos persistan entre requests.
-/// </summary>
 public class WorkItemsDataStore
 {
     private readonly List<WorkItem> _items = new();

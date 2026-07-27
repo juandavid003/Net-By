@@ -1,13 +1,9 @@
 using WorkItemsService.Controllers;
 using WorkItemsService.Data;
+using WorkItemsService.Models;
 
 namespace WorkItemsService.Services;
 
-/// <summary>
-/// Lógica de negocio de "Gestión de Ítems de Trabajo": alta de ítems,
-/// disparo del algoritmo de distribución al crearlos y marcado de
-/// completados, propagando cada cambio de estado a UsersService.
-/// </summary>
 public class WorkItemService : IWorkItemService
 {
     private readonly WorkItemsDataStore _store;
@@ -50,8 +46,6 @@ public class WorkItemService : IWorkItemService
         }
         catch (InvalidOperationException ex)
         {
-            // No hay usuarios elegibles todavía: el ítem queda pendiente sin
-            // asignar en lugar de fallar la creación completa.
             item.AssignmentReason = $"Sin asignar: {ex.Message}";
             _logger.LogWarning(ex, "No se pudo asignar el ítem {ItemId} al crearlo", item.Id);
         }

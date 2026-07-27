@@ -1,25 +1,8 @@
 using WorkItemsService.Controllers;
+using WorkItemsService.Models;
 
 namespace WorkItemsService.Services;
 
-/// <summary>
-/// Implementa el algoritmo de distribución descrito en el caso de negocio:
-///
-///  1) Saturación: un usuario con más de 3 ítems de ALTA relevancia
-///     pendientes queda excluido de la distribución.
-///  2) Vencimiento próximo (menos de 3 días desde hoy): se asigna al
-///     usuario elegible con menos ítems de trabajo pendientes,
-///     sin importar la relevancia del ítem.
-///  3) Sin vencimiento próximo: los ítems relevantes tienen prioridad de
-///     asignación, pero el desempate sigue siendo el mismo, el usuario
-///     elegible con menor lista de pendientes. Por eso, a nivel de una
-///     asignación individual, las reglas (2) y (3) convergen al mismo
-///     criterio de selección una vez descartados los usuarios saturados.
-///
-/// Después de decidir, quien llama a este servicio es responsable de
-/// notificar a UsersService (dueño del estado del usuario) y de que ese
-/// microservicio reordene la lista de pendientes del usuario asignado.
-/// </summary>
 public class DistributionService : IDistributionService
 {
     private const int DaysConsideredNearDue = 3;
@@ -45,10 +28,6 @@ public class DistributionService : IDistributionService
         var saturationBypassed = false;
         if (eligible.Count == 0)
         {
-            // Caso límite no cubierto explícitamente por el enunciado: si TODOS
-            // los usuarios están saturados no hay a quién asignar. Para no
-            // bloquear la operación, se ignora la regla de saturación como
-            // último recurso y se deja constancia en el motivo de asignación.
             eligible = allUsers;
             saturationBypassed = true;
         }

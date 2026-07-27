@@ -1,12 +1,8 @@
 using WorkItemsService.Controllers;
+using WorkItemsService.Models;
 
 namespace WorkItemsService.Services;
 
-/// <summary>
-/// Cliente HTTP hacia el microservicio de Gestión de Usuarios. Es el único
-/// punto por donde WorkItemsService se comunica con el otro microservicio,
-/// manteniendo la separación de responsabilidades entre ambos.
-/// </summary>
 public interface IUsersApiClient
 {
     Task<List<UserStatsDto>> GetUserStatsAsync(CancellationToken ct = default);

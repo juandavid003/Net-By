@@ -1,4 +1,4 @@
-namespace WorkItemsService.Services;
+namespace WorkItemsService.Models;
 
 public enum WorkItemStatus
 {

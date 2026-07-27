@@ -1,15 +1,9 @@
 using UsersService.Controllers;
 using UsersService.Data;
+using UsersService.Models;
 
 namespace UsersService.Services;
 
-/// <summary>
-/// Lógica de negocio de "Gestión de Usuarios": registro de usuarios de
-/// referencia y seguimiento de su carga de ítems de trabajo (pendientes /
-/// completados). La decisión de A QUIÉN asignar un nuevo ítem vive en el
-/// microservicio de ítems de trabajo (DistributionService); aquí solo se
-/// registra el resultado de esa decisión y se mantiene el estado del usuario.
-/// </summary>
 public class UserService : IUserService
 {
     private readonly UsersDataStore _store;
@@ -75,12 +69,6 @@ public class UserService : IUserService
         return Task.FromResult(ToDetailDto(user));
     }
 
-    /// <summary>
-    /// Reordena la lista de pendientes de un usuario. Requisito del caso:
-    /// "Ordenar la lista de pendientes por usuario después de cada asignación".
-    /// Criterio de orden: primero alta relevancia, luego por fecha de entrega
-    /// más próxima.
-    /// </summary>
     private static void ResortPendingItems(User user)
     {
         var ordered = user.PendingItems

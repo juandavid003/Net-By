@@ -13,8 +13,6 @@ builder.Services.AddControllers()
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Almacén en memoria (no hay base de datos real). Debe ser singleton para
-// que los datos persistan entre requests mientras el proceso está corriendo.
 builder.Services.AddSingleton<UsersDataStore>();
 
 builder.Services.AddScoped<IUserService, UsersService.Services.UserService>();

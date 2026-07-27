@@ -1,14 +1,7 @@
-using UsersService.Services;
+using UsersService.Models;
 
 namespace UsersService.Data;
 
-/// <summary>
-/// Almacén en memoria de los usuarios de referencia. No hay base de datos
-/// real: los usuarios ya existen en otro sistema (según el caso de negocio),
-/// aquí solo se guarda la referencia por username y su carga de ítems
-/// mientras el proceso está corriendo. Vive como singleton para que los
-/// datos persistan entre requests.
-/// </summary>
 public class UsersDataStore
 {
     private readonly List<User> _users = new();
@@ -16,7 +9,6 @@ public class UsersDataStore
 
     public UsersDataStore()
     {
-        // Usuarios de ejemplo para poder probar la distribución de inmediato.
         _users.Add(new User { Username = "user.a" });
         _users.Add(new User { Username = "user.b" });
         _users.Add(new User { Username = "user.c" });
