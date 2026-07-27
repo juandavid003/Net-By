@@ -3,7 +3,6 @@ using UsersService.Models;
 using UsersService.Services;
 
 namespace UsersService.Controllers;
-
 public record RegisterUserRequest(string Username);
 
 [ApiController]
