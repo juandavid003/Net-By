@@ -6,14 +6,12 @@ public class UsersDataStore
 {
     private readonly List<User> _users = new();
     private readonly object _lock = new();
-
     public UsersDataStore()
     {
         _users.Add(new User { Username = "user.a" });
         _users.Add(new User { Username = "user.b" });
         _users.Add(new User { Username = "user.c" });
     }
-
     public List<User> GetAll()
     {
         lock (_lock)
