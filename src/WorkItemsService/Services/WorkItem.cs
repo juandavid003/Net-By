@@ -1,4 +1,4 @@
-namespace WorkItemsService.Models;
+namespace WorkItemsService.Services;
 
 public class WorkItem
 {

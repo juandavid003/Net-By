@@ -1,6 +1,5 @@
 using System.Net.Http.Json;
-using WorkItemsService.Dtos;
-using WorkItemsService.Models;
+using WorkItemsService.Controllers;
 
 namespace WorkItemsService.Services;
 

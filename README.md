@@ -9,15 +9,28 @@ Studio 2022), compuesto por **dos microservicios independientes**:
 | `WorkItemsService`  | `http://localhost:5102`| Gestión de ítems de trabajo: alta, finalización y **algoritmo de distribución**. |
 
 Cada microservicio es un proyecto ASP.NET Core Web API independiente, con su
-propia base de datos (EF Core InMemory) y arquitectura simple en 3 capas:
+propia base de datos (EF Core InMemory) y arquitectura simple de **3 capas**,
+una carpeta por capa:
 
 ```
-Controllers  ->  Services (lógica de negocio)  ->  Data (EF Core DbContext)
+Controllers/  -> capa de presentación: endpoints HTTP + los DTOs que definen
+                 el contrato de entrada/salida de esa API (qué recibe y qué
+                 devuelve cada endpoint).
+Services/     -> capa de negocio: la lógica de la aplicación (incluye el
+                 algoritmo de distribución) y las entidades de dominio
+                 (User, WorkItem, etc.) sobre las que opera esa lógica.
+Data/         -> capa de datos: el DbContext de EF Core, único responsable
+                 de leer/escribir en la base de datos.
 ```
 
-No se comparte código ni base de datos entre ambos: `WorkItemsService` solo
-conoce a `UsersService` a través de su API HTTP (`Services/UsersApiClient.cs`),
-igual que lo haría cualquier consumidor externo.
+Los DTOs y las entidades de dominio no son capas aparte: son "datos" que
+pertenecen a la capa donde se usan (el contrato de la API vive con los
+Controllers, las entidades de negocio viven con los Services), por eso no
+tienen carpeta propia.
+
+No se comparte código ni base de datos entre ambos microservicios:
+`WorkItemsService` solo conoce a `UsersService` a través de su API HTTP
+(`Services/UsersApiClient.cs`), igual que lo haría cualquier consumidor externo.
 
 ## Por qué dos servicios separados
 
@@ -32,12 +45,12 @@ igual que lo haría cualquier consumidor externo.
 
 ## Modelo de datos (resumen)
 
-**UsersService**
+**UsersService** (`Services/User.cs`, `Services/PendingWorkItem.cs`)
 - `User`: `Username`, `CompletedCount`, `PendingItems` (lista de `PendingWorkItem`).
 - `PendingWorkItem`: copia de control del ítem pendiente (`WorkItemId`, `Title`,
   `DueDate`, `Relevance`, `SortOrder`).
 
-**WorkItemsService**
+**WorkItemsService** (`Services/WorkItem.cs`)
 - `WorkItem`: `Title`, `Description`, `DueDate`, `Relevance` (`Alta`/`Baja`),
   `Status` (`Pendiente`/`Completado`), `AssignedUsername`, `AssignmentReason`
   (motivo de la asignación, para trazabilidad).

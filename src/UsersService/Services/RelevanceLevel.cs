@@ -1,4 +1,4 @@
-namespace UsersService.Models;
+namespace UsersService.Services;
 
 /// <summary>Nivel de relevancia de un ítem de trabajo.</summary>
 public enum RelevanceLevel

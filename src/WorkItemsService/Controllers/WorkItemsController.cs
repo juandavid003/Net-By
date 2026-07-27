@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using WorkItemsService.Dtos;
 using WorkItemsService.Services;
 
 namespace WorkItemsService.Controllers;

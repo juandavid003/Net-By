@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using WorkItemsService.Controllers;
 using WorkItemsService.Data;
-using WorkItemsService.Dtos;
-using WorkItemsService.Models;
 
 namespace WorkItemsService.Services;
 

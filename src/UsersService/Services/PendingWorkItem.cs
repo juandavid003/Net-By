@@ -1,4 +1,4 @@
-namespace UsersService.Models;
+namespace UsersService.Services;
 
 /// <summary>
 /// Copia de control de un ítem de trabajo pendiente asignado a un usuario.

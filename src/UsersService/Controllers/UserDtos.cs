@@ -1,9 +1,9 @@
-using UsersService.Models;
+using UsersService.Services;
 
-namespace UsersService.Dtos;
+namespace UsersService.Controllers;
 
 /// <summary>Petición para registrar la referencia de un usuario existente en otro sistema.</summary>
-public record RegisterUserRequest(string Username);
+public record Register(string Username);
 
 /// <summary>
 /// Notificación enviada por WorkItemsService cuando el algoritmo de

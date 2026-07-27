@@ -1,4 +1,4 @@
-using UsersService.Dtos;
+using UsersService.Controllers;
 
 namespace UsersService.Services;
 

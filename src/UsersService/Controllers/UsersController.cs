@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using UsersService.Dtos;
 using UsersService.Services;
 
 namespace UsersService.Controllers;
@@ -37,7 +36,7 @@ public class UsersController : ControllerBase
     /// (aquí solo se controla su carga de ítems de trabajo).
     /// </summary>
     [HttpPost]
-    public async Task<ActionResult<UserDetailDto>> Register([FromBody] RegisterUserRequest request)
+    public async Task<ActionResult<UserDetailDto>> RegisterUser([FromBody] Register request)
     {
         if (string.IsNullOrWhiteSpace(request.Username))
         {

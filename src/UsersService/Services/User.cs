@@ -1,4 +1,4 @@
-namespace UsersService.Models;
+namespace UsersService.Services;
 
 /// <summary>
 /// Referencia de control de un usuario que existe en otro sistema.

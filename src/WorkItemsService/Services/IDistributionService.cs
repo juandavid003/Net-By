@@ -1,5 +1,3 @@
-using WorkItemsService.Models;
-
 namespace WorkItemsService.Services;
 
 public record AssignmentDecision(string Username, string Reason);

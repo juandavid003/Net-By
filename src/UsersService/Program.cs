@@ -1,7 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using UsersService.Data;
-using UsersService.Models;
 using UsersService.Services;
 
 var builder = WebApplication.CreateBuilder(args);

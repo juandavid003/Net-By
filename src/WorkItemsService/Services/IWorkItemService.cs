@@ -1,4 +1,4 @@
-using WorkItemsService.Dtos;
+using WorkItemsService.Controllers;
 
 namespace WorkItemsService.Services;
 

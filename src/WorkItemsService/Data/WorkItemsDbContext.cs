@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using WorkItemsService.Models;
+using WorkItemsService.Services;
 
 namespace WorkItemsService.Data;
 

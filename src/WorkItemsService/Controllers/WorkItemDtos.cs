@@ -1,6 +1,6 @@
-using WorkItemsService.Models;
+using WorkItemsService.Services;
 
-namespace WorkItemsService.Dtos;
+namespace WorkItemsService.Controllers;
 
 public record CreateWorkItemRequest(string Title, string? Description, DateTime DueDate, RelevanceLevel Relevance);
 

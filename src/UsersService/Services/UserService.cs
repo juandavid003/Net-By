@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using UsersService.Controllers;
 using UsersService.Data;
-using UsersService.Dtos;
-using UsersService.Models;
 
 namespace UsersService.Services;
 

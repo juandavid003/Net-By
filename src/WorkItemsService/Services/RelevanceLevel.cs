@@ -1,4 +1,4 @@
-namespace WorkItemsService.Models;
+namespace WorkItemsService.Services;
 
 /// <summary>Nivel de relevancia de un ítem de trabajo.</summary>
 public enum RelevanceLevel
