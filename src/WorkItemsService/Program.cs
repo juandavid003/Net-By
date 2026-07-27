@@ -18,13 +18,13 @@ builder.Services.AddSingleton<WorkItemsDataStore>();
 var usersServiceBaseUrl = builder.Configuration["UsersService:BaseUrl"]
     ?? throw new InvalidOperationException("Falta configurar 'UsersService:BaseUrl'.");
 
-builder.Services.AddHttpClient<IUsersApiClient, UsersApiClient>(client =>
+builder.Services.AddHttpClient<UsersApiClient>(client =>
 {
     client.BaseAddress = new Uri(usersServiceBaseUrl);
 });
 
-builder.Services.AddScoped<IDistributionService, DistributionService>();
-builder.Services.AddScoped<IWorkItemService, WorkItemService>();
+builder.Services.AddScoped<DistributionService>();
+builder.Services.AddScoped<WorkItemService>();
 
 var app = builder.Build();
 

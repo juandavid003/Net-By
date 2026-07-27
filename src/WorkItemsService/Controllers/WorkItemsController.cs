@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using WorkItemsService.Models;
 using WorkItemsService.Services;
 
 namespace WorkItemsService.Controllers;
@@ -7,42 +8,40 @@ namespace WorkItemsService.Controllers;
 [Route("api/[controller]")]
 public class WorkItemsController : ControllerBase
 {
-    private readonly IWorkItemService _workItemService;
+    private readonly WorkItemService _workItemService;
 
-    public WorkItemsController(IWorkItemService workItemService)
+    public WorkItemsController(WorkItemService workItemService)
     {
         _workItemService = workItemService;
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<WorkItemResponse>>> GetAll()
-        => Ok(await _workItemService.GetAllAsync());
+    public ActionResult<List<WorkItem>> GetAll() => Ok(_workItemService.GetAll());
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<WorkItemResponse>> GetById(int id)
+    public ActionResult<WorkItem> GetById(int id)
     {
-        var item = await _workItemService.GetByIdAsync(id);
+        var item = _workItemService.GetById(id);
         return item is null ? NotFound() : Ok(item);
     }
 
     [HttpGet("by-user/{username}")]
-    public async Task<ActionResult<List<WorkItemResponse>>> GetByUsername(string username)
-        => Ok(await _workItemService.GetByUsernameAsync(username));
+    public ActionResult<List<WorkItem>> GetByUsername(string username) => Ok(_workItemService.GetByUsername(username));
 
     [HttpPost]
-    public async Task<ActionResult<WorkItemResponse>> Create([FromBody] CreateWorkItemRequest request, CancellationToken ct)
+    public async Task<ActionResult<WorkItem>> Create([FromBody] WorkItem item, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(request.Title))
+        if (string.IsNullOrWhiteSpace(item.Title))
         {
             return BadRequest("El título es requerido.");
         }
 
-        var created = await _workItemService.CreateAsync(request, ct);
+        var created = await _workItemService.CreateAsync(item, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     [HttpPost("{id:int}/complete")]
-    public async Task<ActionResult<WorkItemResponse>> Complete(int id, CancellationToken ct)
+    public async Task<ActionResult<WorkItem>> Complete(int id, CancellationToken ct)
     {
         try
         {

@@ -15,7 +15,7 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton<UsersDataStore>();
 
-builder.Services.AddScoped<IUserService, UsersService.Services.UserService>();
+builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();
 

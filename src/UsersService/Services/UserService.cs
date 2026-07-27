@@ -1,10 +1,9 @@
-using UsersService.Controllers;
 using UsersService.Data;
 using UsersService.Models;
 
 namespace UsersService.Services;
 
-public class UserService : IUserService
+public class UserService
 {
     private readonly UsersDataStore _store;
 
@@ -13,48 +12,23 @@ public class UserService : IUserService
         _store = store;
     }
 
-    public Task<UserDetailDto> RegisterAsync(string username)
-        => Task.FromResult(ToDetailDto(_store.GetOrAdd(username)));
+    public User Register(string username) => _store.GetOrAdd(username);
 
-    public Task<List<UserDetailDto>> GetAllAsync()
-        => Task.FromResult(_store.GetAll().OrderBy(u => u.Username).Select(ToDetailDto).ToList());
+    public List<User> GetAll() => _store.GetAll().OrderBy(u => u.Username).ToList();
 
-    public Task<UserDetailDto?> GetByUsernameAsync(string username)
-    {
-        var user = _store.FindByUsername(username);
-        return Task.FromResult(user is null ? null : ToDetailDto(user));
-    }
+    public User? GetByUsername(string username) => _store.FindByUsername(username);
 
-    public Task<List<UserStatsDto>> GetStatsAsync()
-    {
-        var stats = _store.GetAll().Select(u => new UserStatsDto(
-            u.Username,
-            PendingCount: u.PendingItems.Count,
-            HighRelevancePendingCount: u.PendingItems.Count(p => p.Relevance == RelevanceLevel.Alta),
-            CompletedCount: u.CompletedCount)
-        ).ToList();
-
-        return Task.FromResult(stats);
-    }
-
-    public Task<UserDetailDto> AssignItemAsync(string username, AssignItemRequest request)
+    public User AssignItem(string username, PendingWorkItem item)
     {
         var user = _store.FindByUsername(username)
             ?? throw new KeyNotFoundException($"El usuario '{username}' no existe.");
 
-        user.PendingItems.Add(new PendingWorkItem
-        {
-            WorkItemId = request.WorkItemId,
-            Title = request.Title,
-            DueDate = request.DueDate,
-            Relevance = request.Relevance
-        });
-
+        user.PendingItems.Add(item);
         ResortPendingItems(user);
-        return Task.FromResult(ToDetailDto(user));
+        return user;
     }
 
-    public Task<UserDetailDto> CompleteItemAsync(string username, int workItemId)
+    public User CompleteItem(string username, int workItemId)
     {
         var user = _store.FindByUsername(username)
             ?? throw new KeyNotFoundException($"El usuario '{username}' no existe.");
@@ -64,9 +38,8 @@ public class UserService : IUserService
 
         user.PendingItems.Remove(item);
         user.CompletedCount++;
-
         ResortPendingItems(user);
-        return Task.FromResult(ToDetailDto(user));
+        return user;
     }
 
     private static void ResortPendingItems(User user)
@@ -80,15 +53,5 @@ public class UserService : IUserService
         {
             ordered[i].SortOrder = i;
         }
-    }
-
-    private static UserDetailDto ToDetailDto(User user)
-    {
-        var pending = user.PendingItems
-            .OrderBy(p => p.SortOrder)
-            .Select(p => new PendingItemDto(p.WorkItemId, p.Title, p.DueDate, p.Relevance, p.SortOrder))
-            .ToList();
-
-        return new UserDetailDto(user.Username, user.CompletedCount, pending.Count, pending);
     }
 }

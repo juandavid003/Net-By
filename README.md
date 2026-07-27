@@ -9,20 +9,26 @@ Studio 2022), compuesto por **dos microservicios independientes**:
 | `WorkItemsService`  | `http://localhost:5102`| Gestión de ítems de trabajo: alta, finalización y **algoritmo de distribución**. |
 
 Cada microservicio es un proyecto ASP.NET Core Web API independiente, con
-arquitectura simple de **3 capas**:
+arquitectura MVC simple (sin interfaces ni DTOs de por medio, los Controllers
+reciben y devuelven directamente las entidades de `Models`):
 
 ```
-Controllers/  -> capa de presentación: endpoints HTTP + los DTOs que definen
-                 el contrato de entrada/salida de esa API (qué recibe y qué
-                 devuelve cada endpoint).
+Controllers/  -> capa de presentación: endpoints HTTP (los "C" de MVC).
 Services/     -> capa de negocio: la lógica de la aplicación, incluido el
                  algoritmo de distribución.
-Models/       -> entidades de dominio (User, WorkItem, etc.) sobre las que
-                 operan los Services.
+Models/       -> entidades de dominio (User, WorkItem, etc.) — los mismos
+                 objetos que reciben y devuelven los Controllers (los "M").
 Data/         -> capa de datos: un almacén en memoria (`UsersDataStore` /
                  `WorkItemsDataStore`), único responsable de guardar y
                  consultar el estado mientras el proceso está corriendo.
 ```
+
+No hay `Views` porque son APIs puras (devuelven JSON, no HTML). Tampoco hay
+interfaces (`IUserService`, etc.) ni clases DTO separadas: cada `Service` es
+una clase concreta inyectada directamente, y los endpoints trabajan sobre los
+mismos `Models` que persiste la capa de datos. Es la variante más simple que
+sigue cumpliendo "3 capas o N capas" sin añadir indirección que no aporta
+valor en un proyecto de este tamaño.
 
 No hay base de datos real ni se persiste nada a disco: el enunciado no la
 exige ("el modelo de datos según su criterio") y, además, los usuarios "ya
@@ -51,7 +57,9 @@ No se comparte código ni base de datos entre ambos microservicios:
 ## Modelo de datos (resumen)
 
 **UsersService** (`Models/User.cs`, `Models/PendingWorkItem.cs`)
-- `User`: `Username`, `CompletedCount`, `PendingItems` (lista de `PendingWorkItem`).
+- `User`: `Username`, `CompletedCount`, `PendingItems` (lista de `PendingWorkItem`),
+  más `PendingCount`, `HighRelevancePendingCount` e `IsSaturated` calculados a
+  partir de `PendingItems` (propiedades de solo lectura, no se guardan aparte).
 - `PendingWorkItem`: copia de control del ítem pendiente (`WorkItemId`, `Title`,
   `DueDate`, `Relevance`, `SortOrder`).
 
@@ -120,10 +128,10 @@ Al iniciar, `UsersService` siembra 3 usuarios de referencia de ejemplo
 ## Endpoints principales
 
 **UsersService**
-- `GET /api/users` — lista de usuarios con contadores y pendientes ordenados.
-- `GET /api/users/stats` — estadísticas usadas por el algoritmo de distribución.
+- `GET /api/users` — lista de usuarios (incluye `PendingCount`, `HighRelevancePendingCount` e `IsSaturated`, calculados directamente en el modelo `User`; esta es la misma lista que consume el algoritmo de distribución de `WorkItemsService`).
 - `GET /api/users/{username}`
 - `POST /api/users` — registra la referencia de un usuario (`{ "username": "..." }`).
+- `POST /api/users/{username}/assign` y `POST /api/users/{username}/complete/{workItemId}` — usados internamente por `WorkItemsService` para notificar asignaciones y finalizaciones; no se llaman a mano.
 
 **WorkItemsService**
 - `GET /api/workitems`

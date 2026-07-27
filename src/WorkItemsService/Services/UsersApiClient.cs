@@ -1,10 +1,9 @@
 using System.Net.Http.Json;
-using WorkItemsService.Controllers;
 using WorkItemsService.Models;
 
 namespace WorkItemsService.Services;
 
-public class UsersApiClient : IUsersApiClient
+public class UsersApiClient
 {
     private readonly HttpClient _http;
 
@@ -13,10 +12,10 @@ public class UsersApiClient : IUsersApiClient
         _http = http;
     }
 
-    public async Task<List<UserStatsDto>> GetUserStatsAsync(CancellationToken ct = default)
+    public async Task<List<UserInfo>> GetUsersAsync(CancellationToken ct = default)
     {
-        var stats = await _http.GetFromJsonAsync<List<UserStatsDto>>("api/users/stats", ct);
-        return stats ?? new List<UserStatsDto>();
+        var users = await _http.GetFromJsonAsync<List<UserInfo>>("api/users", ct);
+        return users ?? new List<UserInfo>();
     }
 
     public async Task NotifyAssignmentAsync(string username, WorkItem item, CancellationToken ct = default)
@@ -35,8 +34,7 @@ public class UsersApiClient : IUsersApiClient
 
     public async Task NotifyCompletionAsync(string username, int workItemId, CancellationToken ct = default)
     {
-        var body = new { WorkItemId = workItemId };
-        var response = await _http.PostAsJsonAsync($"api/users/{username}/complete", body, ct);
+        var response = await _http.PostAsync($"api/users/{username}/complete/{workItemId}", new StringContent(string.Empty), ct);
         response.EnsureSuccessStatusCode();
     }
 }
