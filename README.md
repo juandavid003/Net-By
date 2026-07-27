@@ -240,11 +240,6 @@ POST http://localhost:5102/api/workitems/1/complete
    paso 2, y repetir el `GET /api/users` para ver el `completedCount`
    incrementado y el ítem removido de `pendingItems`.
 
-Alternativa sin armar las requests a mano: importar en Postman la spec
-OpenAPI de cada servicio (`Import → Link`) apuntando a
-`http://localhost:5101/swagger/v1/swagger.json` y
-`http://localhost:5102/swagger/v1/swagger.json` — Postman genera la colección
-completa automáticamente.
 
 ## Ejemplo verificado (recomendaciones del enunciado)
 
